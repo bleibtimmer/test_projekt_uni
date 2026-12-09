@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>jaymeera — what moves, what marks</title>
+  <meta name="description" content="jaymeera: art, sound and skin. DJ as die jane., tattoo and photography as bleibt immer.">
+
+  <!-- Schriften: Fraunces (Titel), Geist (Text), Special Elite (kleine Details) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,0..100,0..1&family=Geist:wght@400;500&family=Special+Elite&display=swap" rel="stylesheet">
+
+  <style>
+/* =========================================================
+   jaymeera — what moves, what marks
+   1. Farben, Schriften, Abstände (Variablen)
+   2. Themes pro Ausgabe
+   3. Grundlagen & Typografie
+   4. Kopfzeile
+   5. Hero & Laufband
+   6. Bausteine (Türen, Kassetten, Tickets, Galerie, Schritte)
+   7. Formulare & Buttons
+   8. Ruhige Seiten & Fußzeile
+   9. Bewegung (Scan, Einblenden, Cursor)
+   10. Responsive & Barrierefreiheit
+   ========================================================= */
+
+/* ---------- 1. Variablen ---------- */
+:root {
+  /* Markenfarben */
+  --papier:    #F3F0EB;
+  --papier-2:  #E8E4DD;
+  --creme:     #F6F1E9;
+  --silber:    #BFC2C6;
+  --schwarz:   #131214;
+  --nacht-2:   #1E1C21;
+  --weiss:     #F6F4F0;
+  --pink:      #FF3D8B;
+  --lila:      #5B2A86;
+  --lila-hell: #A77FE0;
+  --blut:      #B3121C;
+
+  /* Schriften */
+  --font-titel: 'Fraunces', Georgia, serif;
+  --font-text: 'Geist', system-ui, -apple-system, sans-serif;
+  --font-detail: 'Special Elite', 'Courier New', monospace;
+
+  /* Typo-Skala */
+  --fs-xs: 0.8125rem;   /* 13px */
+  --fs-s:  0.9375rem;   /* 15px */
+  --fs-m:  1.0625rem;   /* 17px */
+  --fs-l:  clamp(1.5rem, 2.4vw, 2rem);
+  --fs-xl: clamp(2.25rem, 4.5vw, 3.75rem);
+  --fs-hero: clamp(4.5rem, 16vw, 15rem);
+
+  /* Abstände */
+  --rand: clamp(20px, 4vw, 56px);
+  --max: 1360px;
+  --s-1: 8px; --s-2: 16px; --s-3: 24px; --s-4: 40px; --s-5: 64px; --s-6: 112px;
+
+  --ease: cubic-bezier(.22, .8, .24, 1);
+  --ease-io: cubic-bezier(.76, 0, .24, 1);
+}
+
+/* ---------- 2. Themes ---------- */
+/* Jede Ausgabe setzt nur diese Variablen, der Rest der Seite folgt automatisch */
+body[data-issue="00"] {
+  --bg: var(--papier); --surface: var(--papier-2); --text: var(--schwarz); --muted: #6B6870;
+  --titel: var(--schwarz); --akzent: var(--pink); --fill: var(--schwarz); --on-fill: var(--weiss);
+  --linie: rgba(19, 18, 20, .14);
+}
+body[data-issue="01"] {
+  --bg: var(--schwarz); --surface: var(--nacht-2); --text: var(--weiss); --muted: #9C98A3;
+  --titel: var(--weiss); --akzent: var(--lila-hell); --fill: var(--lila); --on-fill: var(--weiss);
+  --linie: rgba(246, 244, 240, .14);
+}
+body[data-issue="02"] {
+  --bg: var(--creme); --surface: #EDE5DA; --text: #2A1E1D; --muted: #7D6A66;
+  --titel: var(--blut); --akzent: var(--blut); --fill: var(--blut); --on-fill: var(--creme);
+  --linie: rgba(42, 30, 29, .14);
+}
+body[data-issue="about"],
+body[data-issue="impressum"],
+body[data-issue="datenschutz"] {
+  --bg: var(--papier); --surface: var(--papier-2); --text: var(--schwarz); --muted: #6B6870;
+  --titel: var(--schwarz); --akzent: var(--pink); --fill: var(--schwarz); --on-fill: var(--weiss);
+  --linie: rgba(19, 18, 20, .14);
+}
+
+/* ---------- 3. Grundlagen ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-text);
+  font-size: var(--fs-m);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, .hero__title, .door__title, .tape__title, .ticket__title, .lead, .footer__big, .ticket__day {
+  font-family: var(--font-titel);
+  font-weight: 400;
+  font-variation-settings: 'opsz' 144, 'SOFT' 0, 'WONK' 0;
+  letter-spacing: -0.025em;
+  line-height: 1;
+  margin: 0;
+}
+h1, h2, .hero__title, .door__title { color: var(--titel); }
+
+p { margin: 0; }
+a { color: inherit; }
+main { flex: 1; outline: none; }
+.wrap { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 var(--rand); }
+.accent { color: var(--akzent); }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--akzent); }
+
+/* Kleine Labels in Schreibmaschine: das Retro-Detail */
+.kicker {
+  font-family: var(--font-detail);
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  letter-spacing: .02em;
+}
+
+.skip { position: absolute; left: -9999px; top: 8px; background: var(--fill); color: var(--on-fill); padding: 8px 12px; z-index: 200; }
+.skip:focus { left: 8px; }
+
+/* ---------- 4. Kopfzeile ---------- */
+.site-header {
+  position: sticky; top: 0; z-index: 20;
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--linie);
+}
+.header-inner { display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); padding-top: 14px; padding-bottom: 14px; }
+
+.stamp {
+  display: inline-flex; flex-direction: column;
+  border: 1.25px solid currentColor;
+  padding: 5px 10px 4px;
+  text-decoration: none;
+  min-width: 132px;
+}
+.stamp__name { font-family: var(--font-titel); font-variation-settings: 'opsz' 144; font-size: 20px; line-height: 1.1; letter-spacing: -0.02em; }
+.stamp__meta {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  border-top: 1.25px solid currentColor; margin-top: 4px; padding-top: 2px;
+  font-family: var(--font-detail); font-size: 11px;
+}
+
+.issue-nav { display: flex; gap: 4px; background: var(--surface); padding: 4px; border-radius: 999px; }
+.issue-nav a {
+  display: flex; align-items: baseline; gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: var(--fs-s);
+  text-decoration: none;
+  transition: background-color .3s var(--ease), color .3s var(--ease);
+}
+.issue-nav .no { font-family: var(--font-detail); font-size: 11px; color: var(--muted); }
+.issue-nav a:hover { background: color-mix(in srgb, var(--text) 7%, transparent); }
+.issue-nav a[aria-current="page"] { background: var(--fill); color: var(--on-fill); }
+.issue-nav a[aria-current="page"] .no { color: inherit; opacity: .7; }
+
+/* ---------- 5. Hero & Laufband ---------- */
+.hero { padding-top: clamp(64px, 12vh, 140px); padding-bottom: var(--s-5); }
+.hero .kicker { display: block; margin-bottom: var(--s-3); }
+.hero__title { font-size: var(--fs-hero); letter-spacing: -0.045em; line-height: .92; padding-bottom: .12em; }
+.hero--small .hero__title { font-size: clamp(3.5rem, 9vw, 8rem); }
+
+.hero__foot {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: var(--s-3) var(--s-4);
+  align-items: end;
+  margin-top: var(--s-4);
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--linie);
+}
+.hero__line { font-family: var(--font-titel); font-variation-settings: 'opsz' 144; font-size: var(--fs-l); line-height: 1.1; letter-spacing: -0.02em; }
+.hero__text { color: var(--muted); max-width: 38ch; }
+
+.marquee { overflow: hidden; border-block: 1px solid var(--linie); padding: 18px 0; margin: var(--s-4) 0 var(--s-5); }
+.marquee__track { display: flex; width: max-content; animation: laufband 38s linear infinite; }
+.marquee__track span {
+  display: flex; align-items: center; gap: 28px; padding-right: 28px;
+  font-family: var(--font-titel); font-variation-settings: 'opsz' 144; font-size: clamp(28px, 4vw, 48px);
+  letter-spacing: -0.02em; white-space: nowrap;
+}
+.marquee .dot { width: 12px; height: 12px; }
+@keyframes laufband { to { transform: translateX(-50%); } }
+
+/* ---------- 6. Bausteine ---------- */
+/* Türen zu den Ausgaben */
+.doors { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: var(--s-2); }
+.door {
+  position: relative; overflow: hidden;
+  display: flex; flex-direction: column; gap: var(--s-2);
+  min-height: clamp(320px, 42vw, 480px);
+  padding: clamp(24px, 3vw, 40px);
+  border-radius: 4px;
+  text-decoration: none;
+  isolation: isolate;
+}
+.door--jane   { background: var(--schwarz); color: var(--weiss); --titel: var(--weiss); --akzent: var(--lila-hell); --muted: #9C98A3; --wipe: var(--lila); }
+.door--bleibt { background: var(--creme);   color: #2A1E1D;      --titel: var(--blut);  --akzent: var(--blut);      --muted: #7D6A66; --wipe: #EAD9CF; }
+/* Farbfläche, die beim Hover von unten hochfährt */
+.door::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: var(--wipe);
+  transform: translateY(101%);
+  transition: transform .7s var(--ease-io);
+}
+.door:hover::before, .door:focus-visible::before { transform: none; }
+.door__top { display: flex; justify-content: space-between; align-items: center; }
+.door__arrow { font-size: 22px; transition: transform .5s var(--ease); }
+.door:hover .door__arrow { transform: translateX(6px); }
+.door__title { font-size: clamp(3rem, 7vw, 6.5rem); letter-spacing: -0.04em; margin-top: auto; transition: transform .7s var(--ease); }
+.door:hover .door__title { transform: translateY(-8px); }
+.door__text { color: var(--muted); max-width: 32ch; }
+.door--jane:hover .door__text { color: var(--weiss); }
+
+.intro { padding-top: var(--s-6); padding-bottom: var(--s-4); max-width: 980px; margin-left: 0; }
+@media (min-width: 1360px) { .intro { margin-left: calc((100vw - var(--max)) / 2); } }
+.intro .kicker { display: block; margin-bottom: var(--s-2); }
+.lead { font-size: clamp(1.75rem, 3.4vw, 2.75rem); line-height: 1.15; letter-spacing: -0.02em; margin-bottom: var(--s-4); }
+.lead em { font-style: italic; color: var(--akzent); }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* Abschnitte */
+.block { padding-top: var(--s-6); }
+.block__head {
+  display: flex; align-items: baseline; gap: var(--s-2);
+  padding-bottom: var(--s-2); margin-bottom: var(--s-4);
+  border-bottom: 1px solid var(--linie);
+}
+.block__head h2 { font-size: var(--fs-xl); }
+.block--split { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: var(--s-5); }
+.block--split .block__head { margin-bottom: var(--s-3); }
+.text { max-width: 52ch; margin-bottom: var(--s-2); }
+
+/* Kassetten */
+.tapes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: var(--s-2); }
+.tape {
+  display: flex; flex-direction: column; gap: 14px;
+  background: var(--surface);
+  border-radius: 6px;
+  padding: 18px 20px 20px;
+  text-decoration: none;
+  transition: transform .5s var(--ease), background-color .4s var(--ease);
+}
+.tape:hover { transform: translateY(-4px); background: color-mix(in srgb, var(--fill) 55%, var(--surface)); }
+.tape__top { display: flex; justify-content: space-between; font-family: var(--font-detail); font-size: 12px; color: var(--muted); }
+.tape__reels {
+  display: flex; justify-content: space-around; align-items: center;
+  height: 64px; border-radius: 32px;
+  border: 1px solid var(--linie);
+  background: color-mix(in srgb, var(--bg) 60%, transparent);
+}
+.tape__reels i {
+  width: 34px; height: 34px; border-radius: 50%;
+  border: 3px dotted var(--akzent);
+}
+.tape:hover .tape__reels i { animation: spulen 2.4s linear infinite; }
+@keyframes spulen { to { transform: rotate(360deg); } }
+.tape__title { font-size: 28px; }
+.tape__meta { font-size: var(--fs-s); color: var(--muted); }
+
+/* Tickets */
+.tickets { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.ticket {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: stretch;
+  background: var(--surface);
+  border-radius: 6px;
+  /* Ausstanzungen links und rechts vom Abriss */
+  -webkit-mask: radial-gradient(circle 9px at calc(100% - 64px) 0, #0000 98%, #000) top / 100% 51% no-repeat,
+                radial-gradient(circle 9px at calc(100% - 64px) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+          mask: radial-gradient(circle 9px at calc(100% - 64px) 0, #0000 98%, #000) top / 100% 51% no-repeat,
+                radial-gradient(circle 9px at calc(100% - 64px) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+  transition: transform .5s var(--ease);
+}
+.ticket:hover { transform: translateX(6px); }
+.ticket__date {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 18px 24px; min-width: 96px;
+  border-right: 1px solid var(--linie);
+  font-family: var(--font-detail); font-size: 12px; color: var(--muted);
+}
+.ticket__day { font-size: 40px; color: var(--text); }
+.ticket__main { padding: 20px 24px; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+.ticket__title { font-size: clamp(24px, 2.6vw, 32px); }
+.ticket__meta { color: var(--muted); font-size: var(--fs-s); }
+.ticket__stub {
+  width: 64px;
+  border-left: 1.5px dashed var(--linie);
+  display: flex; align-items: center; justify-content: center;
+  writing-mode: vertical-rl; transform: rotate(180deg);
+  font-family: var(--font-detail); font-size: 12px; color: var(--akzent);
+}
+
+/* Galerie */
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: clamp(160px, 22vw, 320px);
+  gap: var(--s-2);
+}
+.ph {
+  margin: 0;
+  position: relative; overflow: hidden;
+  display: flex; align-items: flex-end;
+  padding: 14px;
+  border-radius: 4px;
+  background:
+    repeating-linear-gradient(135deg, transparent 0 14px, color-mix(in srgb, var(--text) 4%, transparent) 14px 15px),
+    var(--surface);
+}
+.ph span { font-family: var(--font-detail); font-size: 12px; color: var(--muted); }
+.ph--tall { grid-row: span 2; }
+.ph--wide { grid-column: span 2; }
+.ph img, .ph video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease); }
+.ph:hover img { transform: scale(1.04); }
+
+/* Schritte */
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: var(--s-2); }
+.steps li { display: flex; flex-direction: column; gap: 10px; background: var(--surface); border-radius: 6px; padding: 22px; }
+.steps strong { font-family: var(--font-titel); font-variation-settings: 'opsz' 144; font-weight: 400; font-size: 30px; letter-spacing: -0.02em; color: var(--titel); }
+.steps span:last-child { color: var(--muted); font-size: var(--fs-s); }
+
+.link { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; text-decoration-color: var(--linie); transition: text-decoration-color .3s; }
+.link:hover { text-decoration-color: var(--akzent); }
+
+/* ---------- 7. Formulare & Buttons ---------- */
+.form { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); max-width: 820px; }
+.form .full { grid-column: 1 / -1; }
+.form label { display: grid; gap: 8px; font-size: var(--fs-s); color: var(--muted); }
+.form input, .form textarea {
+  font: var(--fs-m) var(--font-text);
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 14px 16px;
+  transition: border-color .3s, background-color .3s;
+}
+.form textarea { resize: vertical; }
+.form input:focus, .form textarea:focus { outline: none; border-color: var(--akzent); background: var(--bg); }
+.form .btn { justify-self: start; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  font: 500 var(--fs-s) var(--font-text);
+  padding: 13px 22px;
+  border-radius: 999px;
+  border: 1px solid var(--linie);
+  background: transparent;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color .3s var(--ease), color .3s var(--ease), border-color .3s, transform .3s var(--ease);
+}
+.btn:hover { border-color: currentColor; }
+.btn:active { transform: scale(.98); }
+.btn--fill { background: var(--fill); color: var(--on-fill); border-color: var(--fill); }
+.btn--fill:hover { background: var(--akzent); border-color: var(--akzent); color: var(--schwarz); }
+body[data-issue="02"] .btn--fill:hover { color: var(--creme); background: #8E0E16; border-color: #8E0E16; }
+
+/* ---------- 8. Ruhige Seiten & Fußzeile ---------- */
+.calm { max-width: 720px; margin-left: 0; font-size: 1.125rem; line-height: 1.75; padding-bottom: var(--s-5); }
+@media (min-width: 1360px) { .calm { margin-left: calc((100vw - var(--max)) / 2); } }
+.calm p + p { margin-top: var(--s-2); }
+.calm h1 { font-size: clamp(2.75rem, 6vw, 4.5rem); margin: var(--s-5) 0 var(--s-3); }
+.calm h2 { font-size: 2.25rem; margin: var(--s-5) 0 var(--s-2); }
+
+.site-footer { margin-top: var(--s-6); background: var(--surface); }
+.footer-inner { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: var(--s-4); padding-top: var(--s-5); padding-bottom: var(--s-4); }
+.footer__big { font-size: clamp(2.5rem, 6vw, 5rem); line-height: .95; letter-spacing: -0.035em; }
+.footer__cols { display: flex; gap: var(--s-5); }
+.footer__cols div { display: flex; flex-direction: column; gap: 6px; font-size: var(--fs-s); }
+.footer__cols a { text-decoration: none; }
+.footer__cols a:hover { color: var(--akzent); }
+
+/* ---------- 9. Bewegung ---------- */
+/* Leichte Kopierer-Körnung */
+body::after {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 90;
+  opacity: .07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+body[data-issue="about"]::after, body[data-issue="impressum"]::after, body[data-issue="datenschutz"]::after { opacity: 0; }
+
+/* Kopierer-Scan: eine Farbfläche mit hellem Lichtbalken fährt über die Seite */
+.scan {
+  position: fixed; inset: 0; z-index: 100;
+  pointer-events: none;
+  background: var(--scan-bg, var(--bg));
+  transform: translateY(-100%);
+  visibility: hidden;
+}
+.scan::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 3px;
+  background: var(--scan-licht, #fff);
+  box-shadow: 0 0 24px 6px var(--scan-licht, #fff);
+}
+.scan.is-in  { visibility: visible; animation: scan-rein .55s var(--ease-io) forwards; }
+.scan.is-out { visibility: visible; animation: scan-raus .55s var(--ease-io) forwards; }
+@keyframes scan-rein { from { transform: translateY(-100%); } to { transform: translateY(0); } }
+@keyframes scan-raus { from { transform: translateY(0); } to { transform: translateY(100%); } }
+.scan.is-out::after { bottom: auto; top: -2px; }
+
+/* Titel bauen sich Buchstabe für Buchstabe auf */
+.char { display: inline-block; transform: translateY(105%); opacity: 0; }
+.is-shown .char { animation: buchstabe .9s var(--ease) forwards; animation-delay: calc(var(--i) * 35ms + 120ms); }
+.split-line { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .12em; margin-bottom: -.12em; }
+@keyframes buchstabe { to { transform: none; opacity: 1; } }
+
+/* Inhalte blenden beim Scrollen ein */
+[data-reveal] { opacity: 0; transform: translateY(24px); transition: opacity .9s var(--ease), transform .9s var(--ease); transition-delay: var(--d, 0ms); }
+[data-reveal].is-visible { opacity: 1; transform: none; }
+
+/* Cursor-Punkt mit Beschriftung */
+.cursor {
+  position: fixed; left: 0; top: 0; z-index: 95;
+  width: 12px; height: 12px; margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  background: var(--akzent);
+  pointer-events: none;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0;
+  transition: width .35s var(--ease), height .35s var(--ease), margin .35s var(--ease), opacity .3s, background-color .4s;
+}
+.cursor.is-visible { opacity: 1; }
+.cursor.is-hover { width: 40px; height: 40px; margin: -20px 0 0 -20px; opacity: .35; }
+.cursor.has-label { width: 76px; height: 76px; margin: -38px 0 0 -38px; opacity: 1; }
+.cursor__label { font-family: var(--font-detail); font-size: 12px; color: var(--schwarz); opacity: 0; transition: opacity .2s; }
+.cursor.has-label .cursor__label { opacity: 1; }
+
+/* ---------- 10. Responsive & Barrierefreiheit ---------- */
+@media (max-width: 760px) {
+  .header-inner { flex-direction: column; align-items: stretch; }
+  .stamp { align-self: flex-start; }
+  .issue-nav { justify-content: space-between; }
+  .issue-nav a { padding: 8px 10px; flex-direction: column; align-items: center; gap: 0; font-size: 13px; }
+  .gallery { grid-template-columns: repeat(2, 1fr); }
+  .form { grid-template-columns: 1fr; }
+  .ticket__date { min-width: 72px; padding: 14px; }
+  .ticket__day { font-size: 30px; }
+  .ticket__stub { width: 44px; }
+  .ticket { -webkit-mask: none; mask: none; }
+}
+@media (max-width: 420px) { .issue-nav .no { display: none; } }
+
+@media (hover: none) { .cursor { display: none; } }
+
+:focus-visible { outline: 2px solid var(--akzent); outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  [data-reveal], .char { opacity: 1 !important; transform: none !important; }
+  .scan, .cursor { display: none; }
+}
+
+</style>
+</head>
+
+<!-- data-issue steuert das Farbschema der ganzen Seite -->
+<body data-issue="00">
+
+  <a class="skip" href="#main">Skip to content</a>
+
+  <!-- ============ KOPFZEILE ============ -->
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <!-- Der Stempel zeigt immer die aktuelle Ausgabe -->
+      <a href="#/00" class="stamp" aria-label="jaymeera, home">
+        <span class="stamp__name" data-stamp-name>jaymeera</span>
+        <span class="stamp__meta"><span data-stamp-no>issue no. 00</span><span class="dot" aria-hidden="true"></span></span>
+      </a>
+
+      <nav class="issue-nav" aria-label="Issues">
+        <a href="#/00" data-link="00"><span class="no">00</span><span class="label">jaymeera</span></a>
+        <a href="#/01" data-link="01"><span class="no">01</span><span class="label">die jane.</span></a>
+        <a href="#/02" data-link="02"><span class="no">02</span><span class="label">bleibt immer</span></a>
+        <a href="#/about" data-link="about"><span class="no">—</span><span class="label">about</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+
+    <!-- ============ ISSUE NO. 00 · JAYMEERA ============ -->
+    <section class="issue" data-page="00" aria-labelledby="t-00">
+      <div class="wrap hero">
+        <p class="kicker" data-reveal>issue no. 00 · art, sound and skin</p>
+        <h1 id="t-00" class="hero__title" data-split>jaymeera</h1>
+        <div class="hero__foot" data-reveal>
+          <p class="hero__line">what moves,<br>what marks</p>
+          <p class="hero__text">
+            Dancer turned DJ, tattoo artist and image maker.
+            Two practices, one person — one about the moment, one about what stays.
+            <!-- PLATZHALTER -->
+          </p>
+        </div>
+      </div>
+
+      <!-- Laufband -->
+      <div class="marquee" aria-hidden="true">
+        <div class="marquee__track">
+          <span>what moves <i class="dot"></i> what marks <i class="dot"></i> die jane. <i class="dot"></i> bleibt immer <i class="dot"></i></span>
+          <span>what moves <i class="dot"></i> what marks <i class="dot"></i> die jane. <i class="dot"></i> bleibt immer <i class="dot"></i></span>
+        </div>
+      </div>
+
+      <div class="wrap doors">
+        <a href="#/01" class="door door--jane" data-reveal data-cursor="enter">
+          <span class="door__top"><span class="kicker">issue no. 01</span><span class="door__arrow" aria-hidden="true">→</span></span>
+          <span class="door__title">die jane<span class="accent">.</span></span>
+          <span class="door__text">DJ sets, mixes and nights. What moves.</span>
+        </a>
+        <a href="#/02" class="door door--bleibt" data-reveal data-cursor="enter">
+          <span class="door__top"><span class="kicker">issue no. 02</span><span class="door__arrow" aria-hidden="true">→</span></span>
+          <span class="door__title">bleibt immer</span>
+          <span class="door__text">Tattoo, photography and moving image. What marks.</span>
+        </a>
+      </div>
+
+      <div class="wrap intro">
+        <p class="kicker" data-reveal>about</p>
+        <p class="lead" data-reveal>
+          I started out dancing, and somehow never stopped moving.
+          Today I play records as <em>die jane.</em> and leave marks as <em>bleibt immer</em>.
+          <!-- PLATZHALTER -->
+        </p>
+        <div class="actions" data-reveal>
+          <a class="btn btn--fill" href="#/about">More about me</a>
+          <a class="btn" href="https://instagram.com/" target="_blank" rel="noopener">Instagram ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ISSUE NO. 01 · DIE JANE. ============ -->
+    <section class="issue" data-page="01" aria-labelledby="t-01" hidden>
+      <div class="wrap hero">
+        <p class="kicker" data-reveal>issue no. 01 · what moves</p>
+        <h1 id="t-01" class="hero__title" data-split>die jane<span class="accent">.</span></h1>
+        <div class="hero__foot" data-reveal>
+          <p class="hero__line">DJ · sound · nights</p>
+          <div><a class="btn btn--fill" href="#booking">Book die jane.</a></div>
+        </div>
+      </div>
+
+      <section class="wrap block" aria-labelledby="h-mixes">
+        <header class="block__head" data-reveal><span class="kicker">01.1</span><h2 id="h-mixes">Mixes</h2></header>
+        <div class="tapes">
+          <a class="tape" href="#" target="_blank" rel="noopener" data-reveal data-cursor="play">
+            <span class="tape__top"><span>side a</span><span>mix 03</span></span>
+            <span class="tape__reels" aria-hidden="true"><i></i><i></i></span>
+            <span class="tape__title">Title of the mix</span>
+            <span class="tape__meta">genre · 60 min</span>
+          </a>
+          <a class="tape" href="#" target="_blank" rel="noopener" data-reveal data-cursor="play">
+            <span class="tape__top"><span>side a</span><span>mix 02</span></span>
+            <span class="tape__reels" aria-hidden="true"><i></i><i></i></span>
+            <span class="tape__title">Title of the mix</span>
+            <span class="tape__meta">genre · 90 min</span>
+          </a>
+          <a class="tape" href="#" target="_blank" rel="noopener" data-reveal data-cursor="play">
+            <span class="tape__top"><span>side b</span><span>mix 01</span></span>
+            <span class="tape__reels" aria-hidden="true"><i></i><i></i></span>
+            <span class="tape__title">Title of the mix</span>
+            <span class="tape__meta">genre · 75 min</span>
+          </a>
+        </div>
+      </section>
+
+      <section class="wrap block" aria-labelledby="h-dates">
+        <header class="block__head" data-reveal><span class="kicker">01.2</span><h2 id="h-dates">Upcoming</h2></header>
+        <ul class="tickets">
+          <li class="ticket" data-reveal>
+            <div class="ticket__date"><span class="ticket__day">12</span><span>dec</span></div>
+            <div class="ticket__main">
+              <span class="ticket__title">Name of the night</span>
+              <span class="ticket__meta">Venue, City</span>
+            </div>
+            <div class="ticket__stub"><span>admit one</span></div>
+          </li>
+          <li class="ticket" data-reveal>
+            <div class="ticket__date"><span class="ticket__day">27</span><span>dec</span></div>
+            <div class="ticket__main">
+              <span class="ticket__title">Name of the night</span>
+              <span class="ticket__meta">Venue, City</span>
+            </div>
+            <div class="ticket__stub"><span>admit one</span></div>
+          </li>
+        </ul>
+      </section>
+
+      <section class="wrap block block--split" aria-labelledby="h-collective">
+        <div data-reveal>
+          <header class="block__head"><span class="kicker">01.3</span><h2 id="h-collective">The collective</h2></header>
+          <p class="text">
+            Together with friends I co-founded <strong>name of collective</strong>, where we throw
+            parties that care about who is on the floor.
+            <!-- PLATZHALTER -->
+          </p>
+          <a class="link" href="#" target="_blank" rel="noopener">Visit the collective ↗</a>
+        </div>
+        <div data-reveal>
+          <header class="block__head"><span class="kicker">01.4</span><h2>For promoters</h2></header>
+          <p class="text">Bio, press photos and technical rider in one package.</p>
+          <a class="link" href="#">Download press kit ↓</a>
+        </div>
+      </section>
+
+      <section class="wrap block" id="booking" aria-labelledby="h-booking">
+        <header class="block__head" data-reveal><span class="kicker">01.5</span><h2 id="h-booking">Booking</h2></header>
+        <form class="form" data-subject="Booking request – die jane." data-reveal>
+          <label>Your name <input name="name" required autocomplete="name"></label>
+          <label>Email <input name="email" type="email" required autocomplete="email"></label>
+          <label class="full">Event, date and venue <input name="event" required></label>
+          <label class="full">Message <textarea name="message" rows="4"></textarea></label>
+          <button class="btn btn--fill" type="submit">Send request</button>
+        </form>
+      </section>
+    </section>
+
+    <!-- ============ ISSUE NO. 02 · BLEIBT IMMER ============ -->
+    <section class="issue" data-page="02" aria-labelledby="t-02" hidden>
+      <div class="wrap hero">
+        <p class="kicker" data-reveal>issue no. 02 · what marks</p>
+        <h1 id="t-02" class="hero__title" data-split>bleibt immer</h1>
+        <div class="hero__foot" data-reveal>
+          <p class="hero__line">German for<br>“stays forever”</p>
+          <p class="hero__text">Tattoo, photography and moving image. Things that stay with you.</p>
+          <div><a class="btn btn--fill" href="#session">Book a session</a></div>
+        </div>
+      </div>
+
+      <section class="wrap block" aria-labelledby="h-tattoo">
+        <header class="block__head" data-reveal><span class="kicker">02.1</span><h2 id="h-tattoo">Tattoo</h2></header>
+        <!-- PLATZHALTER: ersetze die divs durch <img src="..." alt="..."> -->
+        <div class="gallery">
+          <figure class="ph" data-reveal><span>flash 01</span></figure>
+          <figure class="ph" data-reveal><span>flash 02</span></figure>
+          <figure class="ph ph--tall" data-reveal><span>healed 01</span></figure>
+          <figure class="ph" data-reveal><span>flash 03</span></figure>
+          <figure class="ph ph--wide" data-reveal><span>healed 02</span></figure>
+          <figure class="ph" data-reveal><span>flash 04</span></figure>
+        </div>
+      </section>
+
+      <section class="wrap block" aria-labelledby="h-process">
+        <header class="block__head" data-reveal><span class="kicker">02.2</span><h2 id="h-process">How it works</h2></header>
+        <ol class="steps">
+          <li data-reveal><span class="kicker">01</span><strong>Request</strong><span>Tell me your idea, placement and size.</span></li>
+          <li data-reveal><span class="kicker">02</span><strong>Deposit</strong><span>Your date is fixed once the deposit is in.</span></li>
+          <li data-reveal><span class="kicker">03</span><strong>Session</strong><span>We look at the design together before we start.</span></li>
+          <li data-reveal><span class="kicker">04</span><strong>Aftercare</strong><span>You get a card with everything you need to know.</span></li>
+        </ol>
+      </section>
+
+      <section class="wrap block" aria-labelledby="h-photo">
+        <header class="block__head" data-reveal><span class="kicker">02.3</span><h2 id="h-photo">Photography and moving image</h2></header>
+        <div class="gallery">
+          <figure class="ph ph--wide" data-reveal><span>video 01</span></figure>
+          <figure class="ph" data-reveal><span>photo 01</span></figure>
+          <figure class="ph" data-reveal><span>photo 02</span></figure>
+          <figure class="ph" data-reveal><span>photo 03</span></figure>
+          <figure class="ph ph--wide" data-reveal><span>video 02</span></figure>
+        </div>
+      </section>
+
+      <section class="wrap block" id="session" aria-labelledby="h-session">
+        <header class="block__head" data-reveal><span class="kicker">02.4</span><h2 id="h-session">Book a session</h2></header>
+        <form class="form" data-subject="Tattoo request – bleibt immer" data-reveal>
+          <label>Your name <input name="name" required autocomplete="name"></label>
+          <label>Email <input name="email" type="email" required autocomplete="email"></label>
+          <label class="full">Your idea <textarea name="idea" rows="4" required></textarea></label>
+          <label class="full">Placement and size <input name="placement"></label>
+          <button class="btn btn--fill" type="submit">Send request</button>
+        </form>
+      </section>
+    </section>
+
+    <!-- ============ ABOUT & AWARENESS (RUHIG) ============ -->
+    <section class="issue" data-page="about" aria-labelledby="t-about" hidden>
+      <div class="wrap hero hero--small">
+        <p class="kicker" data-reveal>about</p>
+        <h1 id="t-about" class="hero__title" data-split>hi, I’m jaymeera</h1>
+      </div>
+
+      <div class="wrap calm">
+        <p data-reveal>
+          <!-- PLATZHALTER: dein Text über dich -->
+          Write a few honest sentences here about who you are, where you come from
+          and what connects the dancing, the records and the needle.
+        </p>
+
+        <h2 data-reveal>Awareness</h2>
+        <p data-reveal>
+          Every space I help create should be safe for the people in it. That’s why I do
+          awareness work at parties and events.
+          <!-- PLATZHALTER -->
+        </p>
+        <p data-reveal><a class="link" href="#" target="_blank" rel="noopener">More about my awareness work ↗</a></p>
+
+        <h2 data-reveal>Contact</h2>
+        <p data-reveal>
+          <a class="link" href="mailto:hello@example.com">hello@example.com</a><br>
+          <a class="link" href="https://instagram.com/" target="_blank" rel="noopener">Instagram ↗</a>
+        </p>
+      </div>
+    </section>
+
+    <!-- ============ IMPRESSUM & DATENSCHUTZ (DEUTSCH) ============ -->
+    <section class="issue" data-page="impressum" aria-labelledby="t-imp" hidden lang="de">
+      <div class="wrap calm">
+        <h1 id="t-imp">Impressum</h1>
+        <p>Angaben gemäß § 5 DDG<br>Vorname Nachname<br>Straße Nr.<br>PLZ Ort</p>
+        <p>Kontakt: hello@example.com</p>
+        <!-- PLATZHALTER: bitte mit einem Impressum-Generator vollständig ausfüllen -->
+      </div>
+    </section>
+
+    <section class="issue" data-page="datenschutz" aria-labelledby="t-ds" hidden lang="de">
+      <div class="wrap calm">
+        <h1 id="t-ds">Datenschutzerklärung</h1>
+        <p>Hier kommt deine Datenschutzerklärung hin. Achtung: Die Seite lädt Google Fonts, das muss erwähnt werden – oder du bindest die Schriften lokal ein.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p class="footer__big">what moves,<br>what marks</p>
+      <div class="footer__cols">
+        <div>
+          <span class="kicker">contact</span>
+          <a href="mailto:hello@example.com">hello@example.com</a>
+          <a href="https://instagram.com/" target="_blank" rel="noopener">Instagram ↗</a>
+        </div>
+        <div>
+          <span class="kicker">legal</span>
+          <a href="#/impressum">Impressum</a>
+          <a href="#/datenschutz">Datenschutz</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Kopierer-Scan beim Wechsel der Ausgabe -->
+  <div class="scan" aria-hidden="true"></div>
+
+  <!-- Cursor-Punkt mit Beschriftung -->
+  <div class="cursor" aria-hidden="true"><span class="cursor__label"></span></div>
+
+  <script>
+/* =========================================================
+   jaymeera — Skript
+   1. Einstellungen
+   2. Titel in Buchstaben zerlegen (für die Einblend-Animation)
+   3. Inhalte beim Scrollen einblenden
+   4. Ausgaben-Umschalter mit Kopierer-Scan
+   5. Cursor-Punkt
+   6. Formulare
+   ========================================================= */
+
+/* ---------- 1. Einstellungen ---------- */
+const EMAIL = 'hello@example.com'; // PLATZHALTER: deine E-Mail-Adresse
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Infos pro Ausgabe: Name im Stempel, Seitentitel und Farben für den Scan
+const ISSUES = {
+  '00':          { name: 'jaymeera',     no: 'issue no. 00', title: 'jaymeera — what moves, what marks', bg: '#F3F0EB', licht: '#FF3D8B' },
+  '01':          { name: 'die jane.',    no: 'issue no. 01', title: 'die jane. — issue no. 01',           bg: '#131214', licht: '#A77FE0' },
+  '02':          { name: 'bleibt immer', no: 'issue no. 02', title: 'bleibt immer — issue no. 02',        bg: '#F6F1E9', licht: '#B3121C' },
+  'about':       { name: 'jaymeera',     no: 'about',        title: 'about — jaymeera',                   bg: '#F3F0EB', licht: '#FF3D8B' },
+  'impressum':   { name: 'jaymeera',     no: 'impressum',    title: 'Impressum — jaymeera',               bg: '#F3F0EB', licht: '#FF3D8B' },
+  'datenschutz': { name: 'jaymeera',     no: 'datenschutz',  title: 'Datenschutz — jaymeera',             bg: '#F3F0EB', licht: '#FF3D8B' }
+};
+
+const pages = document.querySelectorAll('[data-page]');
+const navLinks = document.querySelectorAll('[data-link]');
+const scan = document.querySelector('.scan');
+const stampName = document.querySelector('[data-stamp-name]');
+const stampNo = document.querySelector('[data-stamp-no]');
+let current = null;
+let busy = false;
+
+/* ---------- 2. Titel zerlegen ---------- */
+// Aus <h1>die jane<span class="accent">.</span></h1> wird jedes Zeichen ein eigenes <span>,
+// damit die Buchstaben nacheinander hochfahren können. Screenreader lesen weiter den ganzen Titel.
+document.querySelectorAll('[data-split]').forEach(title => {
+  const label = title.textContent.trim();
+  let i = 0;
+  const out = document.createElement('span');
+  out.setAttribute('aria-hidden', 'true');
+
+  function addText(text, extraClass) {
+    text.split(/(\s+)/).forEach(part => {
+      if (!part) return;
+      if (/^\s+$/.test(part)) { out.append(' '); return; }
+      const word = document.createElement('span');
+      word.className = 'split-line';
+      [...part].forEach(ch => {
+        const c = document.createElement('span');
+        c.className = 'char' + (extraClass ? ' ' + extraClass : '');
+        c.style.setProperty('--i', i++);
+        c.textContent = ch;
+        word.append(c);
+      });
+      out.append(word);
+    });
+  }
+
+  title.childNodes.forEach(node => {
+    if (node.nodeType === Node.TEXT_NODE) addText(node.textContent);
+    else if (node.nodeType === Node.ELEMENT_NODE) addText(node.textContent, node.className);
+  });
+
+  title.textContent = '';
+  title.append(out);
+  title.setAttribute('aria-label', label);
+});
+
+/* ---------- 3. Einblenden beim Scrollen ---------- */
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('is-visible');
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+function prepareReveals(page) {
+  const items = page.querySelectorAll('[data-reveal]');
+  items.forEach(el => {
+    // Geschwister nacheinander einblenden (kleine Verzögerung)
+    const siblings = [...el.parentElement.children].filter(c => c.hasAttribute('data-reveal'));
+    el.style.setProperty('--d', Math.min(siblings.indexOf(el), 5) * 80 + 'ms');
+    el.classList.remove('is-visible');
+    if (reduceMotion) el.classList.add('is-visible');
+    else observer.observe(el);
+  });
+
+  // Titel-Animation neu starten
+  page.querySelectorAll('[data-split]').forEach(t => {
+    t.classList.remove('is-shown');
+    void t.offsetWidth; // erzwingt Neuberechnung, damit die Animation wieder von vorn startet
+    t.classList.add('is-shown');
+  });
+}
+
+/* ---------- 4. Ausgaben-Umschalter ---------- */
+function render(id) {
+  const info = ISSUES[id];
+  document.body.dataset.issue = id;
+  pages.forEach(p => { p.hidden = p.dataset.page !== id; });
+  navLinks.forEach(a => {
+    if (a.dataset.link === id) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  });
+  stampName.textContent = info.name;
+  stampNo.textContent = info.no;
+  document.title = info.title;
+  window.scrollTo({ top: 0, behavior: 'instant' });
+  prepareReveals(document.querySelector(`[data-page="${id}"]`));
+  current = id;
+}
+
+function showIssue(id, animate) {
+  if (!ISSUES[id]) id = '00';
+  if (id === current || busy) return;
+
+  // Ohne Animation (erster Aufruf oder "weniger Bewegung" eingestellt)
+  if (!animate || reduceMotion) { render(id); return; }
+
+  // Kopierer-Scan: Fläche in der Farbe der neuen Ausgabe fährt rein,
+  // dahinter wird die Seite getauscht, dann fährt die Fläche wieder raus.
+  busy = true;
+  scan.style.setProperty('--scan-bg', ISSUES[id].bg);
+  scan.style.setProperty('--scan-licht', ISSUES[id].licht);
+  scan.classList.remove('is-out');
+  scan.classList.add('is-in');
+
+  scan.addEventListener('animationend', function rein() {
+    scan.removeEventListener('animationend', rein);
+    render(id);
+    scan.classList.remove('is-in');
+    scan.classList.add('is-out');
+    scan.addEventListener('animationend', function raus() {
+      scan.removeEventListener('animationend', raus);
+      scan.classList.remove('is-out');
+      busy = false;
+      document.getElementById('main').focus({ preventScroll: true });
+    });
+  });
+}
+
+function route(animate) {
+  const hash = location.hash;
+  // Nur Links wie #/01 wechseln die Ausgabe; #booking o. Ä. springt innerhalb der Seite
+  if (hash.startsWith('#/')) showIssue(hash.slice(2), animate);
+  else if (!current) showIssue('00', false);
+}
+
+window.addEventListener('hashchange', () => route(true));
+route(false);
+
+/* ---------- 5. Cursor-Punkt ---------- */
+const cursor = document.querySelector('.cursor');
+const cursorLabel = document.querySelector('.cursor__label');
+
+if (cursor && !reduceMotion && window.matchMedia('(hover: hover)').matches) {
+  let x = innerWidth / 2, y = innerHeight / 2, cx = x, cy = y;
+
+  window.addEventListener('mousemove', e => { x = e.clientX; y = e.clientY; cursor.classList.add('is-visible'); });
+  document.addEventListener('mouseleave', () => cursor.classList.remove('is-visible'));
+
+  document.addEventListener('mouseover', e => {
+    const labelled = e.target.closest('[data-cursor]');
+    const clickable = e.target.closest('a, button, input, textarea');
+    cursor.classList.toggle('has-label', !!labelled);
+    cursor.classList.toggle('is-hover', !labelled && !!clickable);
+    cursorLabel.textContent = labelled ? labelled.dataset.cursor : '';
+  });
+
+  (function loop() {
+    cx += (x - cx) * 0.2;
+    cy += (y - cy) * 0.2;
+    cursor.style.transform = `translate(${cx}px, ${cy}px)`;
+    requestAnimationFrame(loop);
+  })();
+}
+
+/* ---------- 6. Formulare ---------- */
+// Ohne Server öffnet das Formular das E-Mail-Programm mit allen Angaben.
+// Später ersetzbar durch einen Dienst wie Formspree oder Netlify Forms.
+document.querySelectorAll('form[data-subject]').forEach(form => {
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    let body = '';
+    for (const [key, value] of new FormData(form).entries()) body += `${key}: ${value}\n\n`;
+    window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(form.dataset.subject)}&body=${encodeURIComponent(body)}`;
+  });
+});
+
+</script>
+</body>
+</html>
